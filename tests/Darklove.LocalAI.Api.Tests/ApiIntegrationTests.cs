@@ -42,7 +42,8 @@ public sealed class ApiIntegrationTests : IClassFixture<DarkloveApiFactory>
         Assert.Contains("model-download-form", html);
         Assert.Contains("connect-ecg-button", html);
         Assert.Contains("chat-form", html);
-        Assert.Contains("/app.js?v=4", html);
+        Assert.Contains("/styles.css?v=5", html);
+        Assert.Contains("/app.js?v=5", html);
     }
 
     [Theory]

@@ -7,76 +7,242 @@
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; connect-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'">
   <title>Darklove Local AI</title>
-  <link rel="stylesheet" href="/styles.css?v=4">
-  <script src="/app.js?v=4" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <script src="/app.js?v=5" defer></script>
 </head>
 <body>
   <div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="Darklove Local AI ana sayfa">
-        <span class="brand-mark" aria-hidden="true">DL</span>
-        <span>
-          <strong>Darklove</strong>
-          <small>Local AI Module</small>
-        </span>
-      </a>
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Darklove Local AI ana sayfa">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span class="brand-copy">
+            <strong>Darklove</strong>
+            <small>Local AI</small>
+          </span>
+        </a>
 
-      <nav class="header-actions" aria-label="Proje bağlantıları">
-        <a href="/swagger">API</a>
+        <nav class="main-navigation" aria-label="Ana menü">
+          <a href="#analysis">Analiz</a>
+          <a href="#biochat">Sohbet ve EKG</a>
+          <a href="#models">Modeller</a>
+          <a href="/swagger">API</a>
+        </nav>
+
         <div id="model-status" class="status-pill status-loading" role="status">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="model-status-text">Model kontrol ediliyor</span>
         </div>
-      </nav>
+      </div>
     </header>
 
-    <main>
+    <main class="main-content">
       <section class="hero" aria-labelledby="page-title">
-        <p class="eyebrow">Gizlilik odaklı yerel analiz</p>
-        <h1 id="page-title">Duygularını yerel yapay zekâ ile analiz et.</h1>
-        <p class="hero-copy">
-          Metnin cihazından ayrılmaz. Açık ağırlıklı model hazır değilse sistem
-          güvenli ve açıklanabilir kural tabanlı analize otomatik geçer.
-        </p>
-        <div class="privacy-note">
-          <span class="privacy-icon" aria-hidden="true">01</span>
-          <span>Metin saklanmaz, veritabanına yazılmaz ve uygulama loglarına eklenmez.</span>
+        <div class="hero-copy-block">
+          <p class="eyebrow">Microsoft staj projesi · .NET 10</p>
+          <h1 id="page-title">Yerel duygu analizi</h1>
+          <p class="hero-copy">
+            Türkçe metinlerdeki duygusal işaretleri cihazınızda analiz edin.
+            Darklove, LM Studio veya Ollama ile çalışır; model hazır değilse
+            açıklanabilir kural tabanlı analize geçer.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#analysis">Analize başla</a>
+            <a class="text-action" href="/swagger">API dokümantasyonu</a>
+          </div>
+        </div>
+
+        <aside class="hero-summary" aria-label="Gizlilik özeti">
+          <p class="summary-title">Yerel ve kontrollü</p>
+          <dl>
+            <div>
+              <dt>Veri aktarımı</dt>
+              <dd>Yalnızca cihaz içi</dd>
+            </div>
+            <div>
+              <dt>Model sağlayıcısı</dt>
+              <dd>LM Studio / Ollama</dd>
+            </div>
+            <div>
+              <dt>Güvenli çalışma</dt>
+              <dd>Kural tabanlı fallback</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="principles" aria-label="Proje ilkeleri">
+        <div>
+          <strong>Metin saklanmaz</strong>
+          <span>Girdi veritabanına veya uygulama loglarına yazılmaz.</span>
+        </div>
+        <div>
+          <strong>Açıklanabilir sonuç</strong>
+          <span>Model, kural skorları ve kullanılan yöntem ayrı gösterilir.</span>
+        </div>
+        <div>
+          <strong>Güvenlik öncelikli</strong>
+          <span>Kriz ifadeleri yapay zekâ modeline bırakılmaz.</span>
         </div>
       </section>
 
-      <section class="biochat-section" aria-labelledby="biochat-title">
-        <div class="biochat-heading">
+      <section id="analysis" class="product-section analysis-section" aria-labelledby="analysis-title">
+        <div class="section-heading">
           <div>
-            <p class="section-label">AD8232 / Arduino</p>
-            <h2 id="biochat-title">Kalp ritmine duyarlı yerel sohbet</h2>
-            <p>
-              Arduino Uno ve AD8232 modülü bağlıysa tarayıcıdan seri portu seç,
-              canlı sinyali izle ve yerel modelle ritim bağlamını dikkate alan
-              sade bir sohbet başlat.
-            </p>
+            <p class="section-label">01 · Metin analizi</p>
+            <h2 id="analysis-title">Bir metni analiz edin</h2>
           </div>
-          <div class="biochat-note">
-            Tıbbi teşhis aracı değildir. Göğüs ağrısı, bayılma veya nefes darlığı
-            gibi acil belirtilerde 112 aranmalıdır.
+          <p>
+            En fazla 2.000 karakterlik Türkçe metin girin. Sonuç, duygu sınıfını,
+            güven değerini ve analiz yöntemini birlikte gösterir.
+          </p>
+        </div>
+
+        <div class="workspace" aria-label="Duygu analiz çalışma alanı">
+          <article class="panel input-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="panel-kicker">Metin girişi</p>
+                <h3>Analiz edilecek metin</h3>
+              </div>
+              <span id="character-count" class="character-count">0 / 2000</span>
+            </div>
+
+            <form id="analysis-form" novalidate>
+              <label class="sr-only" for="user-text">Analiz edilecek Türkçe metin</label>
+              <textarea
+                id="user-text"
+                name="userText"
+                maxlength="2000"
+                rows="8"
+                required
+                placeholder="Örnek: Son günlerde kendimi biraz kaygılı ve yorgun hissediyorum."></textarea>
+
+              <div class="form-actions">
+                <button id="analyze-button" class="primary-button" type="submit">
+                  <span class="button-label">Metni analiz et</span>
+                </button>
+                <button id="clear-button" class="secondary-button" type="button">
+                  Temizle
+                </button>
+              </div>
+            </form>
+
+            <div class="examples">
+              <p>Örnek metinler</p>
+              <div class="example-list">
+                <button type="button" data-example="Bugün kendimi yalnız ve yorgun hissediyorum.">
+                  Üzüntü
+                </button>
+                <button type="button" data-example="Yarınki sunum için çok endişeliyim ve gerginim.">
+                  Kaygı
+                </button>
+                <button type="button" data-example="Başaracağımı biliyorum, umutluyum ve devam edeceğim.">
+                  Umut
+                </button>
+                <button type="button" data-example="Hem yalnızım hem de sinirliyim.">
+                  Karma
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article id="result-panel" class="panel result-panel" aria-live="polite">
+            <div id="empty-state" class="empty-state">
+              <span class="state-label">Beklemede</span>
+              <h3>Analiz sonucu</h3>
+              <p>
+                Bir metin gönderildiğinde duygu sınıfı, güven değeri, yöntem ve
+                açıklanabilir skorlar burada görünür.
+              </p>
+            </div>
+
+            <div id="loading-state" class="loading-state" hidden>
+              <div class="loader" aria-hidden="true"></div>
+              <h3>Metin analiz ediliyor</h3>
+              <p>İlk model çağrısı, model belleğe yüklenirken biraz sürebilir.</p>
+            </div>
+
+            <div id="result-content" hidden>
+              <div class="result-header">
+                <div>
+                  <p class="panel-kicker">Baskın duygu</p>
+                  <h3 id="emotion-name">Nötr</h3>
+                </div>
+                <div class="confidence-block">
+                  <strong id="confidence-value">%0</strong>
+                  <span>güven</span>
+                </div>
+              </div>
+
+              <div id="support-message" class="support-message"></div>
+
+              <dl class="result-meta">
+                <div>
+                  <dt>Analiz yöntemi</dt>
+                  <dd id="analysis-method">Kural tabanlı</dd>
+                </div>
+                <div>
+                  <dt>Model</dt>
+                  <dd id="model-name">Kullanılmadı</dd>
+                </div>
+              </dl>
+
+              <div id="fallback-note" class="fallback-note" hidden></div>
+
+              <section class="score-section" aria-labelledby="score-title">
+                <div class="score-heading">
+                  <h4 id="score-title">Duygu dağılımı</h4>
+                  <span id="score-source">Model skorları</span>
+                </div>
+                <div id="score-list" class="score-list"></div>
+              </section>
+
+              <section id="keyword-section" class="keyword-section" hidden>
+                <h4>Eşleşen ifadeler</h4>
+                <div id="keyword-list" class="keyword-list"></div>
+              </section>
+            </div>
+
+            <div id="error-state" class="error-state" hidden>
+              <span class="state-label error-label">İstek tamamlanamadı</span>
+              <h3>Bir sorun oluştu</h3>
+              <p id="error-message">Lütfen tekrar deneyin.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="biochat" class="product-section biochat-section" aria-labelledby="biochat-title">
+        <div class="section-heading section-heading-split">
+          <div>
+            <p class="section-label">02 · Donanım ve sohbet</p>
+            <h2 id="biochat-title">AD8232 bağlantısı ve yerel sohbet</h2>
           </div>
+          <aside class="medical-note">
+            Bu bölüm tıbbi teşhis aracı değildir. Acil belirtilerde 112 aranmalıdır.
+          </aside>
         </div>
 
         <div class="biochat-grid">
           <article class="ecg-card">
-            <div class="ecg-card-heading">
+            <div class="card-heading">
               <div>
-                <h3>Canlı EKG bağlantısı</h3>
+                <p class="panel-kicker">Seri bağlantı</p>
+                <h3>Canlı EKG sinyali</h3>
                 <p id="serial-support-note">Tarayıcı seri port desteği kontrol ediliyor.</p>
               </div>
               <span id="ecg-status-pill" class="ecg-status-pill waiting">Beklemede</span>
             </div>
 
             <div class="ecg-controls">
-              <label for="ecg-baud-rate">Baud</label>
-              <select id="ecg-baud-rate">
-                <option value="9600" selected>9600</option>
-                <option value="115200">115200</option>
-              </select>
+              <div class="control-field">
+                <label for="ecg-baud-rate">Baud hızı</label>
+                <select id="ecg-baud-rate">
+                  <option value="9600" selected>9600</option>
+                  <option value="115200">115200</option>
+                </select>
+              </div>
               <button id="connect-ecg-button" class="primary-button compact-primary" type="button">
                 Arduino'ya bağlan
               </button>
@@ -107,20 +273,21 @@
             </div>
 
             <p id="ecg-status-text" class="ecg-status-text">
-              Bağlan düğmesine basınca tarayıcı Arduino portunu seçmeni isteyecek.
+              Bağlan düğmesine bastığınızda tarayıcı Arduino portunu seçmenizi ister.
             </p>
 
             <label class="ecg-context-toggle">
               <input id="use-ecg-context" type="checkbox" checked>
-              Sohbet cevaplarında kalp ritmi bağlamını kullan
+              Kalp ritmi özetini sohbet bağlamına ekle
             </label>
           </article>
 
           <article class="chat-card">
-            <div class="chat-card-heading">
+            <div class="card-heading chat-card-heading">
               <div>
-                <h3>Yerel AI sohbet</h3>
-                <p>Duygu raporu değil, normal sohbet. EKG bağlamı açıksa model cevabını daha sakin ve dikkatli kurar.</p>
+                <p class="panel-kicker">Yerel model</p>
+                <h3>Sohbet</h3>
+                <p>EKG bağlamı açıksa ritim özeti mesajla birlikte yerel modele iletilir.</p>
               </div>
               <button id="clear-chat-button" class="secondary-button compact-secondary" type="button">
                 Sohbeti temizle
@@ -129,152 +296,33 @@
 
             <div id="chat-log" class="chat-log" aria-live="polite">
               <div class="chat-message assistant">
-                Merhaba. Arduino bağlıysa EKG bölümünden portu seçebilirsin; sonra burada normal şekilde konuşabiliriz.
+                Merhaba. İsterseniz Arduino bağlantısını kurup ardından burada sohbet edebilirsiniz.
               </div>
             </div>
 
             <form id="chat-form" class="chat-form">
-              <label class="sr-only" for="chat-text">Sohbet mesajı</label>
+              <label for="chat-text">Mesaj</label>
               <textarea
                 id="chat-text"
                 rows="3"
                 maxlength="2000"
-                placeholder="Örneğin: Ritmim biraz yükseldi, sakinleşmek için ne yapabilirim?"></textarea>
+                placeholder="Mesajınızı yazın..."></textarea>
               <button id="send-chat-button" class="primary-button" type="submit">
                 <span>Gönder</span>
-                <span class="button-arrow" aria-hidden="true">→</span>
               </button>
             </form>
           </article>
         </div>
       </section>
 
-      <section class="workspace" aria-label="Duygu analiz çalışma alanı">
-        <article class="panel input-panel">
-          <div class="panel-heading">
-            <div>
-              <p class="section-label">Girdi</p>
-              <h2>Şu an nasıl hissediyorsun?</h2>
-            </div>
-            <span id="character-count" class="character-count">0 / 2000</span>
-          </div>
-
-          <form id="analysis-form" novalidate>
-            <label class="sr-only" for="user-text">Analiz edilecek Türkçe metin</label>
-            <textarea
-              id="user-text"
-              name="userText"
-              maxlength="2000"
-              rows="8"
-              required
-              placeholder="Örneğin: Son günlerde kendimi biraz kaygılı ve yorgun hissediyorum."></textarea>
-
-            <div class="form-actions">
-              <button id="analyze-button" class="primary-button" type="submit">
-                <span class="button-label">Metni analiz et</span>
-                <span class="button-arrow" aria-hidden="true">→</span>
-              </button>
-              <button id="clear-button" class="secondary-button" type="button">
-                Temizle
-              </button>
-            </div>
-          </form>
-
-          <div class="examples">
-            <p>Hızlı örnekler</p>
-            <div class="example-list">
-              <button type="button" data-example="Bugün kendimi yalnız ve yorgun hissediyorum.">
-                Üzüntü
-              </button>
-              <button type="button" data-example="Yarınki sunum için çok endişeliyim ve gerginim.">
-                Kaygı
-              </button>
-              <button type="button" data-example="Başaracağımı biliyorum, umutluyum ve devam edeceğim.">
-                Umut
-              </button>
-              <button type="button" data-example="Hem yalnızım hem de sinirliyim.">
-                Karma
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <article id="result-panel" class="panel result-panel" aria-live="polite">
-          <div id="empty-state" class="empty-state">
-            <div class="empty-visual" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-            <p class="section-label">Sonuç</p>
-            <h2>Analiz sonucu burada görünecek.</h2>
-            <p>
-              Duygu sınıfı, güven değeri, kullanılan yöntem ve açıklanabilir
-              skorlar tek ekranda gösterilir.
-            </p>
-          </div>
-
-          <div id="loading-state" class="loading-state" hidden>
-            <div class="loader" aria-hidden="true"></div>
-            <h2>Metin yerel olarak analiz ediliyor.</h2>
-            <p>İlk model çağrısı, modelin belleğe yüklenmesi nedeniyle biraz sürebilir.</p>
-          </div>
-
-          <div id="result-content" hidden>
-            <div class="result-header">
-              <div>
-                <p class="section-label">Baskın duygu</p>
-                <h2 id="emotion-name">Nötr</h2>
-              </div>
-              <div class="confidence-block">
-                <strong id="confidence-value">%0</strong>
-                <span>güven</span>
-              </div>
-            </div>
-
-            <div id="support-message" class="support-message"></div>
-
-            <dl class="result-meta">
-              <div>
-                <dt>Analiz yöntemi</dt>
-                <dd id="analysis-method">Kural tabanlı</dd>
-              </div>
-              <div>
-                <dt>Model</dt>
-                <dd id="model-name">Kullanılmadı</dd>
-              </div>
-            </dl>
-
-            <div id="fallback-note" class="fallback-note" hidden></div>
-
-            <section class="score-section" aria-labelledby="score-title">
-              <div class="score-heading">
-                <h3 id="score-title">Duygu dağılımı</h3>
-                <span id="score-source">Model skorları</span>
-              </div>
-              <div id="score-list" class="score-list"></div>
-            </section>
-
-            <section id="keyword-section" class="keyword-section" hidden>
-              <h3>Eşleşen ifadeler</h3>
-              <div id="keyword-list" class="keyword-list"></div>
-            </section>
-          </div>
-
-          <div id="error-state" class="error-state" hidden>
-            <p class="section-label">İstek tamamlanamadı</p>
-            <h2>Bir sorun oluştu.</h2>
-            <p id="error-message">Lütfen tekrar deneyin.</p>
-          </div>
-        </article>
-      </section>
-
-      <section class="model-section" aria-labelledby="model-manager-title">
-        <div class="model-section-heading">
+      <section id="models" class="product-section model-section" aria-labelledby="model-manager-title">
+        <div class="section-heading section-heading-with-action">
           <div>
-            <p class="section-label">Yerel model yöneticisi</p>
-            <h2 id="model-manager-title">Bilgisayarındaki modelleri seç veya yenisini indir.</h2>
+            <p class="section-label">03 · Model yönetimi</p>
+            <h2 id="model-manager-title">Yerel modeller</h2>
             <p>
-              Modeller LM Studio ya da Ollama üzerinden yerel olarak yönetilir.
-              İndirme tamamlandığında model bu listede görünür.
+              Bilgisayarınızdaki modelleri görüntüleyin, aktif modeli değiştirin
+              veya LM Studio ve Ollama üzerinden yeni model indirin.
             </p>
           </div>
           <button id="refresh-models-button" class="secondary-button compact-button" type="button">
@@ -301,11 +349,11 @@
           </article>
 
           <article class="model-download-card">
-            <p class="section-label">Yeni model</p>
-            <h3>Modeli doğrudan indir</h3>
+            <p class="panel-kicker">Yeni model</p>
+            <h3>Model indir</h3>
             <p class="model-download-copy">
-              LM Studio katalog kimliği yazabilir veya doğrudan
-              <code>huggingface.co</code> model bağlantısı kullanabilirsin.
+              LM Studio katalog kimliği veya <code>huggingface.co</code> model
+              bağlantısı kullanabilirsiniz.
             </p>
 
             <form id="model-download-form">
@@ -317,7 +365,7 @@
                 maxlength="500"
                 required
                 autocomplete="off"
-                placeholder="Örneğin: qwen/qwen3-4b">
+                placeholder="Örnek: qwen/qwen3-4b">
 
               <label for="download-quantization">Quantization</label>
               <select id="download-quantization" name="quantization">
@@ -329,12 +377,11 @@
 
               <button id="download-model-button" class="primary-button" type="submit">
                 <span>Modeli indir</span>
-                <span class="button-arrow" aria-hidden="true">↓</span>
               </button>
             </form>
 
             <div class="model-suggestions" aria-label="Önerilen model kimlikleri">
-              <span>Hızlı seçim:</span>
+              <span>Önerilenler</span>
               <button type="button" data-model-suggestion="qwen/qwen3-4b">Qwen3 4B</button>
               <button type="button" data-model-suggestion="ibm/granite-4-micro">Granite 4 Micro</button>
               <button type="button" data-model-suggestion="mistralai/mistral-7b-instruct-v0.3">
@@ -360,40 +407,19 @@
             </div>
 
             <p class="model-storage-note">
-              Model dosyaları büyük olabilir. İndirmeden önce boş disk alanını kontrol et.
+              Model dosyaları büyük olabilir. İndirmeden önce boş disk alanını kontrol edin.
             </p>
           </article>
         </div>
       </section>
 
-      <section class="system-section" aria-labelledby="system-title">
-        <div>
-          <p class="section-label">Sistem durumu</p>
-          <h2 id="system-title">Yerel model ve güvenli fallback birlikte çalışır.</h2>
-        </div>
-        <div class="system-grid">
-          <article>
-            <span class="system-number">01</span>
-            <h3>Yerel model</h3>
-            <p>LM Studio veya Ollama üzerindeki açık ağırlıklı model metni cihazda sınıflandırır.</p>
-          </article>
-          <article>
-            <span class="system-number">02</span>
-            <h3>Güvenli fallback</h3>
-            <p>Model hazır değilse API kesilmez; açıklanabilir kurallar devreye girer.</p>
-          </article>
-          <article>
-            <span class="system-number">03</span>
-            <h3>Kriz politikası</h3>
-            <p>Riskli ifadeler modele bırakılmaz ve doğrudan güvenli desteğe yönlendirilir.</p>
-          </article>
-        </div>
-      </section>
     </main>
 
     <footer>
-      <p>Microsoft Yaz Okulu projesi · .NET 10 · LM Studio / Ollama · Açık modeller</p>
-      <p>Bu uygulama tıbbi teşhis aracı değildir.</p>
+      <div class="footer-inner">
+        <p><strong>Darklove Local AI</strong> · Microsoft staj projesi</p>
+        <p>Bu uygulama tıbbi teşhis aracı değildir.</p>
+      </div>
     </footer>
   </div>
 </body>

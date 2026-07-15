@@ -177,9 +177,9 @@ function initializeEcgPanel() {
   }
 
   serialSupportNote.textContent =
-    "Web Serial destekleniyor. Arduino Uno genelde 9600 baud ile veri gönderir.";
+    "Web Serial destekleniyor. Arduino Uno genellikle 9600 baud ile veri gönderir.";
   connectEcgButton.disabled = false;
-  setEcgStatus("waiting", "Beklemede", "Bağlan düğmesine basınca Arduino portunu seçebilirsin.");
+  setEcgStatus("waiting", "Beklemede", "Bağlan düğmesine bastığınızda Arduino portunu seçebilirsiniz.");
 }
 
 async function connectEcg() {
@@ -188,7 +188,7 @@ async function connectEcg() {
   }
 
   connectEcgButton.disabled = true;
-  setEcgStatus("waiting", "Bağlanıyor", "Tarayıcı izin penceresinde Arduino portunu seç.");
+  setEcgStatus("waiting", "Bağlanıyor", "Tarayıcı izin penceresinde Arduino portunu seçin.");
 
   try {
     ecgPort = await navigator.serial.requestPort({
@@ -220,7 +220,7 @@ async function connectEcg() {
       cancelled ? "Beklemede" : "Hata",
       cancelled
         ? "Port seçimi iptal edildi."
-        : "Arduino bağlantısı açılamadı. Seri monitör açıksa kapatıp tekrar dene.");
+        : "Arduino bağlantısı açılamadı. Seri monitör açıksa kapatıp tekrar deneyin.");
   }
 }
 
@@ -467,10 +467,10 @@ function drawEcgCanvas() {
   ecgCanvas.height = Math.round(height * ratio);
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
-  context.fillStyle = "#06090d";
+  context.fillStyle = "#fbfcfe";
   context.fillRect(0, 0, width, height);
 
-  context.strokeStyle = "rgba(103, 232, 179, 0.08)";
+  context.strokeStyle = "rgba(33, 86, 165, 0.08)";
   context.lineWidth = 1;
   for (let x = 0; x < width; x += 32) {
     context.beginPath();
@@ -487,7 +487,7 @@ function drawEcgCanvas() {
 
   const samples = ecgState.samples.slice(-420);
   if (samples.length < 2) {
-    context.strokeStyle = "rgba(103, 232, 179, 0.35)";
+    context.strokeStyle = "rgba(33, 86, 165, 0.3)";
     context.beginPath();
     context.moveTo(0, height / 2);
     context.lineTo(width, height / 2);
@@ -500,7 +500,7 @@ function drawEcgCanvas() {
   const maximum = Math.max(...values);
   const range = Math.max(1, maximum - minimum);
 
-  context.strokeStyle = "#67e8b3";
+  context.strokeStyle = "#2156a5";
   context.lineWidth = 2;
   context.beginPath();
 
@@ -610,7 +610,7 @@ function clearChat() {
   chatLog.replaceChildren();
   appendChatMessage(
     "assistant",
-    "Sohbet temizlendi. İstersen Arduino bağlantısını açık bırakıp konuşmaya devam edebiliriz.");
+    "Sohbet temizlendi. Arduino bağlantısını açık bırakarak konuşmaya devam edebilirsiniz.");
   chatText.focus();
 }
 
@@ -685,7 +685,7 @@ function renderModelCatalog(catalog) {
     empty.className = "model-list-empty";
     empty.textContent = catalog.runtimeAvailable
       ? "Henüz çalışabilir bir dil modeli bulunamadı."
-      : "Yerel çalışma zamanı başlatılamadı. LM Studio veya Ollama kurulumunu kontrol et.";
+      : "Yerel çalışma zamanı başlatılamadı. LM Studio veya Ollama kurulumunu kontrol edin.";
     modelList.append(empty);
     return;
   }
