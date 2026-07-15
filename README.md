@@ -1,67 +1,171 @@
 # Darklove Local AI Module
 
-Darklove Local AI Module, Microsoft Yaz Okulu kapsamında geliştirilen, Türkçe
-metinlerde duygusal işaretleri yerel olarak analiz eden gizlilik odaklı bir
-.NET 10 Web API projesidir.
+[![Build and test](https://github.com/petrofi/darklove-local-ai-module/actions/workflows/ci.yml/badge.svg)](https://github.com/petrofi/darklove-local-ai-module/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-512BD4)
+![Local AI](https://img.shields.io/badge/AI-Local%20%26%20Private-2E7D32)
+![Tests](https://img.shields.io/badge/tests-46-blue)
 
-Uygulama, LM Studio veya Ollama üzerinden cihazda çalışan açık modelleri kullanır.
-Geliştirme profili LM Studio'yu otomatik başlatabilir, bilgisayardaki modelleri
-web ekranında listeler ve seçilen modeli analiz için yükler. Çalışma zamanı veya
-model kullanılamıyorsa sistem açıklanabilir kural tabanlı analize geri döner.
+**Darklove Local AI Module**, Microsoft staj çalışması kapsamında geliştirilen;
+Türkçe metinlerdeki duygusal işaretleri cihaz üzerinde analiz eden, gizlilik
+odaklı bir ASP.NET Core uygulamasıdır.
 
-> Proje tıbbi teşhis koymaz ve profesyonel psikolojik desteğin yerine geçmez.
-> Kriz ifadeleri yapay zekâ modeline bırakılmaz; deterministik güvenlik
-> kurallarıyla ele alınır.
+Sistem birincil analiz için LM Studio veya Ollama üzerinde çalışan açık kaynaklı
+yerel modelleri kullanır. Model kullanılamadığında servis durmaz; açıklanabilir
+kural tabanlı analiz otomatik olarak devreye girer. Web arayüzü ayrıca Arduino
+Uno ve AD8232 sensöründen gelen canlı sinyali Web Serial API ile okuyabilir ve
+yaklaşık kalp ritmi özetini yerel sohbet modeline bağlam olarak iletebilir.
 
-## Özellikler
+> [!IMPORTANT]
+> Bu proje tıbbi teşhis, tedavi veya profesyonel psikolojik destek amacıyla
+> kullanılamaz. AD8232 hobi/prototip amaçlı bir biyopotansiyel sensörüdür.
+> Göğüs ağrısı, bayılma, nefes darlığı, kendine zarar verme riski veya başka bir
+> acil durumda uygulamaya güvenmek yerine **112'yi arayın** ve profesyonel destek alın.
 
-- LM Studio ve Ollama üzerinde Qwen, Granite, Mistral ve benzeri modellerle çalışabilir.
-- Bilgisayardaki LLM'leri web ekranında listeler ve aktif modeli değiştirebilir.
-- Model kataloğu kimliği veya Hugging Face bağlantısıyla indirme başlatabilir.
-- LM Studio indirmelerinde boyut, hız ve yüzde ilerlemesini gösterir.
-- Web arayüzünde Arduino Uno + AD8232 modülünden Web Serial API ile canlı EKG verisi okuyabilir.
-- Yaklaşık BPM, ritim durumu ve sinyal kalitesini hesaplayıp yerel sohbet modeline bağlam olarak ekleyebilir.
-- Model yanıtını JSON şemasıyla sınırlar ve uygulama tarafında doğrular.
-- Model kapalıysa veya hata verirse kural tabanlı fallback kullanır.
-- Kriz ifadelerinde modeli çağırmadan güvenli destek ve `112` yönlendirmesi yapar.
-- `sadness`, `anxiety`, `hope`, `anger`, `neutral` ve `mixed` sonuçlarını destekler.
-- Hangi analiz yönteminin ve modelin kullanıldığını API yanıtında gösterir.
-- Kural skorlarını, eşleşen ifadeleri ve model skorlarını ayrı alanlarda döndürür.
-- Yalnızca loopback üzerindeki model endpointlerine izin verir.
-- Kullanıcı metnini saklamaz veya loglamaz.
-- Kurulum gerektirmeyen Türkçe web demo ekranı içerir.
-- ProblemDetails, health check, model status, OpenAPI ve Swagger UI içerir.
-- Model, fallback, güvenlik, web arayüzü, EKG bağlamı ve HTTP davranışlarını kapsayan 46 test içerir.
+## İçindekiler
 
-## Teknolojiler
+- [Öne çıkan özellikler](#öne-çıkan-özellikler)
+- [Mimari](#mimari)
+- [Hızlı başlangıç](#hızlı-başlangıç)
+- [Windows CMD istemcisi](#windows-cmd-istemcisi)
+- [Yerel model yapılandırması](#yerel-model-yapılandırması)
+- [AD8232 ve Arduino kurulumu](#ad8232-ve-arduino-kurulumu)
+- [API kullanımı](#api-kullanımı)
+- [Test](#test)
+- [Proje yapısı](#proje-yapısı)
+- [Güvenlik ve gizlilik](#güvenlik-ve-gizlilik)
+- [Dokümantasyon](#dokümantasyon)
+- [Kaynaklar ve atıf](#kaynaklar-ve-atıf)
 
-- .NET 10 ve ASP.NET Core Minimal API
-- LM Studio ve Ollama yerel model çalışma zamanları
-- JSON Schema structured output
-- `IHttpClientFactory`
-- HTML, CSS ve JavaScript ile aynı API içinde sunulan demo arayüzü
-- OpenAPI ve Swagger UI
-- Web Serial API ile tarayıcıdan yerel Arduino seri port erişimi
-- xUnit ve `WebApplicationFactory`
-- GitHub Actions
+## Öne çıkan özellikler
 
-## Yerel Model Kullanımı
+- Türkçe metinler için `sadness`, `anxiety`, `hope`, `anger`, `neutral` ve
+  `mixed` duygu sınıfları
+- LM Studio ve Ollama üzerinden tamamen yerel model çalıştırma
+- Model kataloğunu görüntüleme, model seçme ve web arayüzünden model indirme
+- LM Studio indirmelerinde boyut, hız ve yüzde ilerlemesi
+- JSON Schema ile sınırlandırılan ve uygulama tarafında doğrulanan model çıktısı
+- Model hatalarında otomatik `rule-based-fallback`
+- Kriz ifadelerinde modeli çağırmadan çalışan deterministik güvenlik politikası
+- Açıklanabilir kural skorları, eşleşen ifadeler ve model skorları
+- Arduino Uno + AD8232 için Web Serial API üzerinden canlı sinyal okuma
+- Yaklaşık BPM, ritim durumu ve sinyal kalitesini sohbet bağlamına ekleme
+- Türkçe web arayüzü, Swagger UI, OpenAPI, health check ve ProblemDetails desteği
+- Birim ve HTTP entegrasyon senaryolarını kapsayan 46 otomatik test
+- Kullanıcı metnini saklamayan ve uzak model adreslerini reddeden gizlilik yaklaşımı
 
-Bu bilgisayarda LM Studio zaten kurulu olduğu için ek model yöneticisi kurulumu
-gerekmez. Uygulama geliştirme profilinde LM Studio arka plan servisini yerel
-`lms` aracıyla başlatır. Ardından `http://localhost:5019` adresindeki **Yerel
-model yöneticisi** bölümünden:
+## Mimari
 
-- Yüklü dil modellerini görebilir,
-- **Yükle ve kullan** ile aktif modeli değiştirebilir,
-- Katalog kimliği veya `huggingface.co` bağlantısıyla yeni model indirebilir,
-- İndirme ilerlemesini izleyebilirsin.
+```mermaid
+flowchart LR
+    A["Web arayüzü / CMD / API istemcisi"] --> B["ASP.NET Core Minimal API"]
+    H["Arduino Uno + AD8232"] -->|"Web Serial API"| A
+    B --> C["Deterministik güvenlik kontrolü"]
+    C --> D{"Kriz ifadesi var mı?"}
+    D -->|"Evet"| E["Güvenli yanıt ve 112 yönlendirmesi"]
+    D -->|"Hayır"| F{"Yerel model hazır mı?"}
+    F -->|"Evet"| G["LM Studio / Ollama"]
+    F -->|"Hayır"| I["Kural tabanlı fallback"]
+    G --> J["Doğrulanan JSON sonuç"]
+    E --> K["API yanıtı"]
+    I --> K
+    J --> K
+```
 
-> Başka bir bilgisayarda LM Studio veya Ollama çalışma zamanlarından en az biri
-> kurulu olmalıdır. Web ekranı model indirmek için terminal komutu gerektirmez,
-> ancak model dosyasını çalıştıracak yerel runtime'ın yerini tutmaz.
+Uygulama tek bir ASP.NET Core sürecinde API endpointlerini ve `wwwroot`
+altındaki web arayüzünü sunar. Ayrı bir frontend kurulumu veya Node.js derleme
+adımı gerekmez. Yerel model entegrasyonları `IOpenSourceModelClient` arayüzünün
+arkasında tutulur; güvenlik ve kriz politikaları modelden bağımsız çalışır.
 
-Geliştirme yapılandırması:
+Ayrıntılı tasarım kararları için [mimari belgesine](docs/architecture.md) bakın.
+
+## Hızlı başlangıç
+
+### Gereksinimler
+
+| Gereksinim | Zorunluluk | Açıklama |
+| --- | --- | --- |
+| [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | Zorunlu | API'yi derlemek ve çalıştırmak için |
+| [LM Studio](https://lmstudio.ai/) veya [Ollama](https://ollama.com/) | İsteğe bağlı | Yerel yapay zekâ modeli için; yoksa kural tabanlı analiz çalışır |
+| Chrome veya Edge | AD8232 için zorunlu | Web Serial API desteği için |
+| Arduino IDE | AD8232 için zorunlu | Arduino kodunu karta yüklemek için |
+
+Kurulumdan önce SDK'yı doğrulayın:
+
+```powershell
+dotnet --version
+```
+
+Çıktının `10.x` ile başlaması gerekir.
+
+### 1. Projeyi indirin
+
+```powershell
+git clone https://github.com/petrofi/darklove-local-ai-module.git
+cd darklove-local-ai-module
+```
+
+Git kullanmıyorsanız GitHub üzerindeki **Code > Download ZIP** seçeneğiyle
+projeyi indirip arşivi açabilirsiniz.
+
+### 2. Bağımlılıkları yükleyin
+
+```powershell
+dotnet restore Darklove.LocalAI.slnx
+```
+
+### 3. Uygulamayı çalıştırın
+
+```powershell
+dotnet run --project backend/Darklove.LocalAI.Api --launch-profile http
+```
+
+### 4. Tarayıcıda açın
+
+| Ekran | Adres |
+| --- | --- |
+| Web uygulaması | <http://localhost:5019> |
+| Swagger UI | <http://localhost:5019/swagger> |
+| Health check | <http://localhost:5019/api/health> |
+| OpenAPI belgesi | <http://localhost:5019/openapi/v1.json> |
+
+> [!TIP]
+> LM Studio veya Ollama kurulu değilse uygulama yine açılır. Duygu analizi
+> istekleri açıklanabilir kural tabanlı yöntemle karşılanır.
+
+## Windows CMD istemcisi
+
+Windows'ta en kolay kullanım için proje kökündeki `darklove.cmd` dosyasına çift
+tıklayın veya CMD/PowerShell içinde çalıştırın:
+
+```cmd
+darklove.cmd
+```
+
+İstemci API çalışmıyorsa otomatik olarak başlatır ve yalnızca kendi başlattığı
+API sürecini çıkışta kapatır.
+
+| Komut | Açıklama |
+| --- | --- |
+| `analiz` | O ana kadarki sohbet geçmişini analiz eder |
+| `analiz <metin>` | Sohbet geçmişine ek metin ekleyerek analiz yapar |
+| `modeller` | Bilgisayardaki yerel modelleri listeler |
+| `durum` | Aktif model sağlayıcısının durumunu gösterir |
+| `şartlar` | Kullanım şartlarını ve güvenlik notlarını gösterir |
+| `yardım` | Kullanılabilir komutları listeler |
+| `çıkış` | İstemciyi kapatır |
+
+Tek mesaj gönderip çıkmak için:
+
+```cmd
+darklove.cmd -Once "Bugün biraz kaygılı hissediyorum."
+```
+
+## Yerel model yapılandırması
+
+### LM Studio
+
+Geliştirme profili varsayılan olarak LM Studio kullanır:
 
 ```json
 {
@@ -76,69 +180,92 @@ Geliştirme yapılandırması:
 }
 ```
 
-Ollama kullanmak için:
+1. LM Studio'yu kurun ve en az bir sohbet modelini indirin.
+2. Uygulamayı `http` profiliyle başlatın.
+3. Web ekranındaki **Yerel model yöneticisi** bölümünü açın.
+4. Yüklü modeli seçip **Yükle ve kullan** düğmesine basın.
+
+`AutoStartRuntime` etkin olduğunda uygulama LM Studio'nun yerel `lms` aracını
+kullanarak çalışma zamanını başlatmayı dener. Model indirirken lisansını ve
+donanım gereksinimlerini ayrıca kontrol edin.
+
+### Ollama
+
+Ollama kullanmak için uygulamayı aynı terminalde aşağıdaki ortam değişkenleriyle
+başlatın:
 
 ```powershell
+$env:LocalModel__Enabled = "true"
 $env:LocalModel__Provider = "ollama"
 $env:LocalModel__Endpoint = "http://localhost:11434"
 $env:LocalModel__Model = "qwen3:4b"
+
+dotnet run --project backend/Darklove.LocalAI.Api --launch-profile http
 ```
 
-Kullanılacak modelin lisansını proje gereksinimlerine göre ayrıca kontrol et.
+Kalıcı yapılandırma için
+[`appsettings.Development.json`](backend/Darklove.LocalAI.Api/appsettings.Development.json)
+dosyasındaki `LocalModel` bölümünü düzenleyebilirsiniz.
 
-## AD8232 / Arduino Kurulum Rehberi
+> [!NOTE]
+> Güvenlik nedeniyle model endpointi yalnızca `localhost`, `127.0.0.1` veya
+> `::1` olabilir. Uzak model sunucuları uygulama başlangıcında reddedilir.
 
-Web arayüzünde **Kalp ritmine duyarlı yerel sohbet** bölümü vardır. Bu bölüm,
-ek sunucu paketi kurmadan tarayıcının Web Serial API özelliğiyle Arduino seri
-portuna bağlanır. Arduino, AD8232 sensöründen gelen ham analog değeri `9600`
-baud üzerinden gönderir; Darklove bu veriden yaklaşık BPM, ritim etiketi ve
-sinyal kalitesi çıkarıp yerel sohbet modeline yalnızca bağlam olarak ekler.
+## AD8232 ve Arduino kurulumu
 
-> Bu özellik tıbbi teşhis üretmez. AD8232 hobi/prototip modülüdür; ölçüm kalitesi
-> elektrot temasına, kablolamaya ve örnekleme koduna bağlıdır. Göğüs ağrısı,
-> bayılma, nefes darlığı veya hayati risk gibi durumlarda uygulama yerine 112
-> ve profesyonel sağlık desteği kullanılmalıdır.
+Web arayüzündeki **Kalp ritmine duyarlı yerel sohbet** bölümü, Arduino seri
+portuna doğrudan tarayıcı üzerinden bağlanır. Backend tarafında seri port
+sürücüsü veya ek NuGet paketi gerekmez.
 
-### Gerekli Parçalar
+Bu bölümdeki bağlantı şeması, elektrot görseli, Seri Çizici örneği ve Arduino
+kodu [Robolink Akademi'nin AD8232 eğitiminden](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)
+alınmış ve proje kullanım akışına göre açıklanmıştır.
 
-- Arduino Uno veya uyumlu kart
-- AD8232 kalp atış hızı sensörü
-- 3 elektrot pedi ve AD8232 elektrot kablosu
-- Jumper kablolar
-- USB kablosu
-- Chrome veya Edge gibi Web Serial destekleyen tarayıcı
+### Gerekli parçalar
 
-### Devre Bağlantısı
+- Arduino Uno veya uyumlu bir kart
+- AD8232 kalp atış hızı sensör modülü
+- Üç elektrot pedi ve AD8232 elektrot kablosu
+- Dişi–erkek jumper kablolar
+- Arduino USB kablosu
+- Arduino IDE
+- Masaüstü Chrome veya Edge
 
-![AD8232 Arduino Uno bağlantı şeması](docs/images/ad8232-arduino-uno-wiring.png)
+### Devre bağlantısı
+
+![AD8232 sensörünün Arduino Uno ile bağlantı şeması](docs/images/ad8232-arduino-uno-wiring.png)
+
+*Görsel: [Robolink Akademi — AD8232 Kalp Atış Hızı Sensörü Kullanımı](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)*
 
 | AD8232 pini | Arduino Uno pini | Görev |
 | --- | --- | --- |
 | `GND` | `GND` | Ortak toprak |
 | `3.3V` | `3.3V` | Sensör beslemesi |
-| `OUTPUT` | `A0` | Ham analog EKG sinyali |
-| `LO-` | `D11` | Elektrot kopukluk kontrolü |
-| `LO+` | `D10` | Elektrot kopukluk kontrolü |
+| `OUTPUT` | `A0` | Ham analog sinyal |
+| `LO-` | `D11` | Elektrot bağlantı kontrolü |
+| `LO+` | `D10` | Elektrot bağlantı kontrolü |
 
-`SDN` pini bu örnekte kullanılmaz. Sensörü 3.3V ile beslemek önerilir.
+`SDN` pini bu örnekte kullanılmaz. AD8232 modülünü kaynak eğitimde belirtildiği
+gibi **3.3 V** ile besleyin; bağlantıları USB kablosunu takmadan önce kontrol edin.
 
-### Elektrot Yerleşimi
+### Elektrot yerleşimi
 
-![AD8232 elektrot yerleşimi](docs/images/ad8232-electrode-placement.png)
+![AD8232 elektrotlarının vücut üzerindeki örnek yerleşimi](docs/images/ad8232-electrode-placement.png)
 
-AD8232 üzerinde yazan elektrot isimlerini takip et:
+*Görsel: [Robolink Akademi — AD8232 Kalp Atış Hızı Sensörü Kullanımı](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)*
 
-- `RA`: sağ kol / sağ göğüs tarafı
-- `LA`: sol kol / sol göğüs tarafı
+- `RA`: sağ kol veya sağ göğüs tarafı
+- `LA`: sol kol veya sol göğüs tarafı
 - `RL`: sağ bacak, karın veya alt gövde referans noktası
 
-Elektrotlar insana bağlı değilse Arduino seri çıktısında `!` görünmesi normaldir.
-Darklove web ekranı bunu “elektrot teması yok” olarak gösterir.
+Elektrotları temiz ve kuru cilde, görseldeki renk/eşleşme düzenini ve modül
+üzerindeki `RA`, `LA`, `RL` etiketlerini takip ederek yerleştirin. Elektrotlardan
+biri temas etmiyorsa Arduino seri çıktısında `!` görülür; web arayüzü bunu
+**elektrot teması yok** olarak gösterir.
 
-### Arduino Kodu
+### Arduino kodu
 
-Kod Arduino IDE’ye yüklenir. Yükledikten sonra Arduino IDE içinde
-**Araçlar > Seri Çizici** ekranından grafiği görebilirsin.
+Aşağıdaki kodu Arduino IDE'de yeni bir sketch içine yapıştırıp karta yükleyin:
 
 ```ino
 void setup() {
@@ -158,100 +285,79 @@ void loop() {
 }
 ```
 
-Seri Çizici üzerinde beklenen sinyal örneği:
+*Kod kaynağı: [Robolink Akademi — AD8232 Kalp Atış Hızı Sensörü Kullanımı](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)*
 
-![Arduino Seri Çizici EKG grafiği](docs/images/ad8232-serial-plotter.png)
+Kodu yükledikten sonra Arduino IDE'de **Araçlar > Seri Çizici** ekranını açın ve
+baud hızını `9600` seçin. Sağlıklı bağlantıda aşağıdakine benzer, düzenli tepe
+noktaları olan bir sinyal görülür:
 
-### Darklove Web Arayüzünde Kullanım
+![Arduino Seri Çizici üzerinde örnek AD8232 sinyali](docs/images/ad8232-serial-plotter.png)
 
-1. Arduino kodunu karta yükle.
-2. Arduino Uno ve AD8232 modülünü bilgisayara bağla.
-3. `dotnet run --project backend/Darklove.LocalAI.Api --launch-profile http` ile uygulamayı çalıştır.
-4. `http://localhost:5019` adresini Chrome veya Edge ile aç.
-5. **Kalp ritmine duyarlı yerel sohbet** bölümünde baud değerini `9600` bırak.
-6. **Arduino'ya bağlan** düğmesine bas ve tarayıcı izin penceresinde Arduino portunu seç. Bu bilgisayarda port `COM3` olarak görülmüştü.
-7. Elektrotlar bağlıysa canlı sinyal, yaklaşık BPM, ritim durumu ve sinyal kalitesi görünür.
-8. **Sohbet cevaplarında kalp ritmi bağlamını kullan** açıkken yerel model normal sohbet ederken ritim özetini dikkate alır.
+*Görsel: [Robolink Akademi — AD8232 Kalp Atış Hızı Sensörü Kullanımı](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)*
 
-Kaynak: [Robolink Akademi - AD8232 Kalp Atış Hızı Sensörü Kullanımı](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/)
+### Web arayüzünde kullanma
 
-## API'yi Çalıştırma
+1. Arduino kodunu karta yükleyin.
+2. Arduino IDE'deki Seri Monitör ve Seri Çizici pencerelerini kapatın; seri portu
+   aynı anda yalnızca bir uygulama kullanabilir.
+3. Arduino'yu USB ile bilgisayara bağlayın.
+4. Darklove uygulamasını başlatıp <http://localhost:5019> adresini Chrome veya
+   Edge ile açın.
+5. **Kalp ritmine duyarlı yerel sohbet** bölümünde baud değerini `9600` bırakın.
+6. **Arduino'ya bağlan** düğmesine basıp tarayıcı izin penceresinde Arduino'nun
+   seri portunu seçin.
+7. Canlı sinyal, yaklaşık BPM, ritim durumu ve sinyal kalitesinin görünmesini bekleyin.
+8. Ritim özetinin yerel sohbet modeline eklenmesini istiyorsanız **Sohbet
+   cevaplarında kalp ritmi bağlamını kullan** seçeneğini etkinleştirin.
 
-Gereksinim: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+### Sık karşılaşılan sorunlar
 
-```powershell
-dotnet restore Darklove.LocalAI.slnx
-dotnet run --project backend/Darklove.LocalAI.Api --launch-profile http
-```
+| Sorun | Kontrol |
+| --- | --- |
+| Seri port listede görünmüyor | USB kablosunu, kart sürücüsünü ve farklı bir USB portunu kontrol edin |
+| Port açılamıyor | Arduino IDE Seri Monitör/Çizici pencerelerini kapatın |
+| Sürekli `!` geliyor | `LO+`, `LO-` kablolarını ve üç elektrot temasını kontrol edin |
+| Grafik çok gürültülü | Elektrot temasını düzeltin, hareketi azaltın ve USB güç gürültüsünü kontrol edin |
+| BPM görünmüyor | Yeterli ve kararlı örnek toplanmasını bekleyin; bağlantı şemasını tekrar doğrulayın |
+| Bağlan düğmesi çalışmıyor | Masaüstü Chrome/Edge kullanın ve sayfayı `localhost` üzerinden açın |
 
-Uygulama başladıktan sonra:
+> [!WARNING]
+> Uygulamadaki BPM ve ritim etiketleri yaklaşık değerlerdir; klinik EKG sonucu
+> değildir ve sağlık kararı vermek için kullanılamaz.
 
-- Web demo: `http://localhost:5019`
-- Swagger UI: `http://localhost:5019/swagger`
-- CMD sohbet endpointi: `http://localhost:5019/api/chat`
-- Model durumu: `http://localhost:5019/api/model/status`
-- Model kataloğu: `http://localhost:5019/api/models/`
-- Health check: `http://localhost:5019/api/health`
-- OpenAPI: `http://localhost:5019/openapi/v1.json`
+## API kullanımı
 
-## En Sade Kullanım: Windows CMD
+### Endpointler
 
-Teknik komutlarla uğraşmadan terminal sürümünü açmak için proje klasöründeki
-`darklove.cmd` dosyasına çift tıklayın veya CMD içinde çalıştırın:
+| Yöntem | Endpoint | Açıklama |
+| --- | --- | --- |
+| `POST` | `/api/emotion/analyze` | Metindeki duygusal işaretleri analiz eder |
+| `POST` | `/api/chat` | Yerel modelle sohbet yanıtı üretir |
+| `GET` | `/api/model/status` | Yerel model çalışma zamanının durumunu verir |
+| `GET` | `/api/models/` | Kullanılabilir yerel modelleri listeler |
+| `PUT` | `/api/models/selected` | Seçilen modeli yükler ve etkinleştirir |
+| `POST` | `/api/models/downloads` | Model indirme işi başlatır |
+| `GET` | `/api/models/downloads/{jobId}` | Model indirme ilerlemesini verir |
+| `GET` | `/api/health` | API sağlık durumunu verir |
 
-```cmd
-darklove.cmd
-```
+Tüm istek ve yanıt şemaları için uygulama çalışırken Swagger UI'ı açın:
+<http://localhost:5019/swagger>.
 
-Mesajınızı doğrudan terminale yazabilirsiniz; Darklove normal bir sohbet
-asistanı gibi yanıt verir. Duygu analizi raporu istiyorsanız `analiz`
-yazın; bu komut o ana kadarki sohbet geçmişini analiz eder. `analiz <metin>`
-yazarsanız sohbet geçmişiyle birlikte ek metin de analize katılır. `şartlar`
-kullanım şartlarını, `modeller`
-bilgisayardaki yerel modelleri, `durum` aktif sağlayıcıyı gösterir; `çıkış`
-programı kapatır. API çalışmıyorsa istemci onu otomatik olarak hazırlar ve
-başlatır. İstemci yalnızca kendi başlattığı API sürecini çıkışta kapatır.
-
-Tek bir sohbet mesajı gönderip kapanmak için:
-
-```cmd
-darklove.cmd -Once "Naber, nasıl gidiyor?"
-```
-
-Web demo ekranında bir örnek metin seçebilir veya en fazla 2.000 karakterlik
-kendi metnini yazıp **Metni analiz et** düğmesine basabilirsin. Ekran; bulunan
-duyguyu, güven değerini, analiz yöntemini, kural/model skorlarını, eşleşen
-ifadeleri ve güvenli kullanıcı mesajını gösterir.
-
-`/api/model/status` yanıtındaki durumlar:
-
-- `ready`: Seçilen model yüklü ve kullanıma hazır.
-- `model-not-loaded`: Model diskte var fakat henüz belleğe yüklenmedi.
-- `model-not-found`: Seçilen model yerel katalogda bulunamadı.
-- `runtime-unavailable`: LM Studio veya Ollama çalışmıyor ya da ulaşılamıyor.
-- `disabled`: Model kullanımı yapılandırmada kapalı.
-
-## Test
+### Duygu analizi örneği
 
 ```powershell
-dotnet build Darklove.LocalAI.slnx
-dotnet test Darklove.LocalAI.slnx
+$body = @{
+  userText = "İçimde ağır bir hüzün var."
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Method Post `
+  -Uri "http://localhost:5019/api/emotion/analyze" `
+  -ContentType "application/json; charset=utf-8" `
+  -Body $body
 ```
 
-Testler gerçek model indirmeden sahte LM Studio ve Ollama HTTP yanıtlarıyla
-listeleme, seçme, structured output ve indirme sözleşmelerini doğrular.
-
-## API Örneği
-
-`POST /api/emotion/analyze`
-
-```json
-{
-  "userText": "İçimde ağır bir hüzün var."
-}
-```
-
-Model kullanıldığında örnek yanıt:
+Örnek model yanıtı:
 
 ```json
 {
@@ -279,7 +385,7 @@ Model kullanıldığında örnek yanıt:
 }
 ```
 
-Fallback kullanılırsa:
+Model kullanılamazsa aynı sözleşme korunur ve yanıt şu alanlarla yöntemi açıklar:
 
 ```json
 {
@@ -289,33 +395,72 @@ Fallback kullanılırsa:
 }
 ```
 
-`scores` mevcut kural eşleşme sayılarını, `modelScores` ise modelin 0-1
-aralığındaki duygu skorlarını gösterir.
+`scores` kural eşleşme sayılarını, `modelScores` ise modelin `0–1` aralığındaki
+duygu skorlarını temsil eder.
 
-## Güvenlik Yaklaşımı
+## Test
 
-- Model endpointi yalnızca `localhost`, `127.0.0.1` veya `::1` olabilir.
-- Kullanıcı metni buluta gönderilmez.
-- Kullanıcı metni uygulama loglarına yazılmaz.
-- Modelden motivasyon veya kriz tavsiyesi alınmaz.
-- Model yalnızca yapılandırılmış duygu sınıflandırması üretir.
-- Kriz tespiti ve kullanıcı mesajları uygulama kodunda kalır.
+Tüm çözümü derleyip 46 testi çalıştırmak için:
 
-## Proje Yapısı
-
-```text
-backend/   API, web demo, model yöneticisi, LM Studio/Ollama istemcileri ve güvenlik kuralları
-tests/     Kural, model istemcisi, fallback ve HTTP entegrasyon testleri
-docs/      Mimari, yol haritası, günlük ve teknik rapor
-.github/   GitHub Actions CI iş akışı
+```powershell
+dotnet build Darklove.LocalAI.slnx
+dotnet test Darklove.LocalAI.slnx --no-build
 ```
 
-Projenin neden ve nasıl geliştirildiğini anlatan ayrıntılı belge:
-[Türkçe Teknik Rapor](docs/technical-report-tr.md)
+Testler gerçek model indirmeden sahte LM Studio ve Ollama HTTP yanıtlarıyla;
+duygu kurallarını, kriz politikasını, model yanıt doğrulamasını, fallback
+davranışını, model yönetimini, web arayüzünü ve API sözleşmelerini doğrular.
 
-## Sonraki Aşamalar
+CI iş akışı her `main` push'unda ve pull request'te restore, Release build ve
+test adımlarını GitHub Actions üzerinde çalıştırır.
 
-- Etiketli Türkçe değerlendirme veri kümesi hazırlamak
-- Qwen model boyutlarını doğruluk ve hız açısından karşılaştırmak
-- Microsoft Foundry Local için ikinci bir model adaptörü eklemek
-- Kural ve model sonuçlarını precision, recall ve F1 ile ölçmek
+## Proje yapısı
+
+```text
+darklove-local-ai-module/
+├── backend/Darklove.LocalAI.Api/       # Minimal API, servisler ve web arayüzü
+│   ├── Features/EmotionAnalysis/       # Endpoint, sözleşme, model ve servisler
+│   ├── Infrastructure/Health/          # Health check endpointi
+│   └── wwwroot/                        # Türkçe web uygulaması
+├── tests/Darklove.LocalAI.Api.Tests/   # Birim ve entegrasyon testleri
+├── docs/                               # Mimari, rapor, yol haritası ve sunum notları
+├── scripts/darklove-cli.ps1            # PowerShell sohbet istemcisi
+├── darklove.cmd                        # Windows tek tık başlatıcı
+└── Darklove.LocalAI.slnx               # .NET çözüm dosyası
+```
+
+## Güvenlik ve gizlilik
+
+- Kullanıcı metni bulut servisine gönderilmez.
+- Kullanıcı metni uygulama loglarına yazılmaz ve kalıcı olarak saklanmaz.
+- Model endpointi yalnızca loopback adresi olabilir.
+- Kriz tespiti ve güvenli kullanıcı mesajları deterministik uygulama kodunda tutulur.
+- Model yalnızca izin verilen şemada sınıflandırma ve sohbet çıktısı üretir.
+- Geçersiz model yanıtında API durmaz; kural tabanlı sonuç döner.
+- Seri port seçimi tarayıcı izni gerektirir ve port bilgisi backend'de saklanmaz.
+- AD8232 verisi yalnızca yaklaşık sohbet bağlamıdır; tıbbi karar mekanizmasına dönüşmez.
+
+## Dokümantasyon
+
+- [Mimari](docs/architecture.md)
+- [Türkçe teknik rapor](docs/technical-report-tr.md)
+- [Proje yol haritası](docs/project-roadmap.md)
+- [Haftalık çalışma günlüğü](docs/weekly-log.md)
+- [Sunum notları](docs/graduation-presentation-notes.md)
+
+## Kaynaklar ve atıf
+
+AD8232 bağlantı şeması, elektrot yerleşimi, Seri Çizici görseli ve Arduino örnek
+kodu aşağıdaki eğitim içeriğinden alınmıştır:
+
+- Ecehan Çivril, [“AD8232 Kalp Atış Hızı Sensörü Kullanımı — Arduino”](https://akademi.robolinkmarket.com/ad8232-kalp-atis-hizi-sensoru-kullanimi-arduino/),
+  Robolink Akademi (erişim: 15 Temmuz 2026).
+
+Kaynak içerikte de belirtildiği üzere biyomedikal sensörler tıbbi teşhis veya
+tedavi amacıyla kullanılmamalıdır.
+
+---
+
+Bu depo Microsoft staj çalışması kapsamında; yerel yapay zekâ, açıklanabilir
+duygu analizi, güvenli API tasarımı ve donanım–yazılım entegrasyonunu tek bir
+uygulanabilir prototipte göstermek amacıyla geliştirilmiştir.
